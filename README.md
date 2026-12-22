@@ -36,3 +36,18 @@ The script uses a separate `AirlineDemoDb` database. Demo logins: `admin` / `adm
 - Cancelling a ticket adds a row to `CancelTbl` and removes the ticket from `TicketTbl`.
 - There is no registration screen; users are added directly to `UserTbl`.
 - Passwords are stored as plain text, so use demo accounts only.
+
+## Screenshots
+Produced by `scripts/run_and_screenshot.ps1` against the demo database.
+
+| Login | Admin Dashboard | Employee Dashboard |
+|---|---|---|
+| ![Login](docs/screenshots/Login.png) | ![Admin Dashboard](docs/screenshots/AdminDashboard.png) | ![Employee Dashboard](docs/screenshots/EmployeeDashboard.png) |
+
+| Add Passenger | View Passengers | Record Flight |
+|---|---|---|
+| ![Add Passenger](docs/screenshots/AddPassenger.png) | ![View Passengers](docs/screenshots/ViewPassenger.png) | ![Record Flight](docs/screenshots/FlightTbl.png) |
+
+| View Flights | Ticket Booking | Ticket Cancellation |
+|---|---|---|
+| ![View Flights](docs/screenshots/ViewFlights.png) | ![Ticket Booking](docs/screenshots/Ticket.png) | ![Ticket Cancellation](docs/screenshots/CancellationTbl.png) |
