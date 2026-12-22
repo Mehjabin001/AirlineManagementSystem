@@ -47,6 +47,14 @@ namespace AirlineManagementSystem
 
 
 
+        // Cancel Ticket
+        private void btnCancelTicket_Click(object sender, EventArgs e)
+        {
+            CancellationTbl c = new CancellationTbl();
+            c.Show();
+            this.Hide();
+        }
+
         // Logout
         private void button3_Click(object sender, EventArgs e)
         {

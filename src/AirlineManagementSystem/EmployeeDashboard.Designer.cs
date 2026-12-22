@@ -35,6 +35,7 @@
             this.btnViewPassenger = new System.Windows.Forms.Button();
             this.btnBookedTicket = new System.Windows.Forms.Button();
             this.btnLogout = new System.Windows.Forms.Button();
+            this.btnCancelTicket = new System.Windows.Forms.Button();
             this.label11 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
@@ -91,6 +92,7 @@
             this.btnBookedTicket.TabIndex = 4;
             this.btnBookedTicket.Text = "Booked Ticket";
             this.btnBookedTicket.UseVisualStyleBackColor = true;
+            this.btnBookedTicket.Click += new System.EventHandler(this.button2_Click);
             // 
             // btnLogout
             // 
@@ -102,6 +104,18 @@
             this.btnLogout.TabIndex = 5;
             this.btnLogout.Text = "Logout";
             this.btnLogout.UseVisualStyleBackColor = false;
+            this.btnLogout.Click += new System.EventHandler(this.button3_Click);
+            // 
+            // btnCancelTicket
+            // 
+            this.btnCancelTicket.Font = new System.Drawing.Font("Calibri", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCancelTicket.Location = new System.Drawing.Point(290, 347);
+            this.btnCancelTicket.Name = "btnCancelTicket";
+            this.btnCancelTicket.Size = new System.Drawing.Size(172, 43);
+            this.btnCancelTicket.TabIndex = 6;
+            this.btnCancelTicket.Text = "Cancel Ticket";
+            this.btnCancelTicket.UseVisualStyleBackColor = true;
+            this.btnCancelTicket.Click += new System.EventHandler(this.btnCancelTicket_Click);
             // 
             // label11
             // 
@@ -122,6 +136,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(805, 587);
             this.Controls.Add(this.label11);
+            this.Controls.Add(this.btnCancelTicket);
             this.Controls.Add(this.btnLogout);
             this.Controls.Add(this.btnBookedTicket);
             this.Controls.Add(this.btnViewPassenger);
@@ -146,6 +161,7 @@
         private System.Windows.Forms.Button btnViewPassenger;
         private System.Windows.Forms.Button btnBookedTicket;
         private System.Windows.Forms.Button btnLogout;
+        private System.Windows.Forms.Button btnCancelTicket;
         private System.Windows.Forms.Label label11;
     }
 }

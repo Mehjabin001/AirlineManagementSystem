@@ -62,6 +62,10 @@ namespace AirlineManagementSystem
                 SourceCb.SelectedItem = FlightDGV.Rows[e.RowIndex].Cells[1].Value.ToString();
                 DstCb.SelectedItem = FlightDGV.Rows[e.RowIndex].Cells[2].Value.ToString();
                 Seatnum.Text = FlightDGV.Rows[e.RowIndex].Cells[4].Value.ToString();
+
+                DateTime stored;
+                if (DateTime.TryParse(Convert.ToString(FlightDGV.Rows[e.RowIndex].Cells[3].Value), out stored))
+                    FDate.Value = stored;
             }
         }
 
@@ -78,14 +82,16 @@ namespace AirlineManagementSystem
                     if (Con.State == ConnectionState.Open) Con.Close();
                     Con.Open();
 
-                    string query = "update FlightTbl set Fsrc='" + SourceCb.SelectedItem.ToString() +
-                                   "', FDest='" + DstCb.SelectedItem.ToString() +
-                                   "', FDate='" + FDate.Value.Date.ToString("yyyy-MM-dd") +
-                                   "', FCap=" + Seatnum.Text +
-                                   " where Fcode='" + FcodeTb.Text + "'";
-
-                    SqlCommand cmd = new SqlCommand(query, Con);
+                    SqlCommand cmd = new SqlCommand(
+                        "update FlightTbl set Fsrc=@Fsrc, FDest=@FDest, FDate=@FDate, FCap=@FCap " +
+                        "where Fcode=@Fcode", Con);
+                    cmd.Parameters.Add("@Fsrc", SqlDbType.VarChar, 20).Value = SourceCb.SelectedItem.ToString();
+                    cmd.Parameters.Add("@FDest", SqlDbType.VarChar, 20).Value = DstCb.SelectedItem.ToString();
+                    cmd.Parameters.Add("@FDate", SqlDbType.VarChar, 50).Value = FDate.Value.Date.ToString("yyyy-MM-dd");
+                    cmd.Parameters.Add("@FCap", SqlDbType.Int).Value = Convert.ToInt32(Seatnum.Text);
+                    cmd.Parameters.Add("@Fcode", SqlDbType.VarChar, 20).Value = FcodeTb.Text;
                     cmd.ExecuteNonQuery();
+
                     MessageBox.Show("Flight Updated Successfully");
                 }
                 catch (Exception Ex)
@@ -119,9 +125,10 @@ namespace AirlineManagementSystem
                     if (Con.State == ConnectionState.Open) Con.Close();
                     Con.Open();
 
-                    string query = "delete from FlightTbl where Fcode='" + FcodeTb.Text + "'";
-                    SqlCommand cmd = new SqlCommand(query, Con);
+                    SqlCommand cmd = new SqlCommand("delete from FlightTbl where Fcode=@Fcode", Con);
+                    cmd.Parameters.Add("@Fcode", SqlDbType.VarChar, 20).Value = FcodeTb.Text;
                     cmd.ExecuteNonQuery();
+
                     MessageBox.Show("Flight Deleted Successfully");
                 }
                 catch (Exception Ex)

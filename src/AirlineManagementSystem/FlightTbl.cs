@@ -47,15 +47,16 @@ namespace AirlineManagementSystem
                     if (Con.State == ConnectionState.Open) Con.Close();
                     Con.Open();
 
-                    string query = "insert into FlightTbl values('" +
-                                   FcodeTb.Text + "','" +
-                                   Fsrc.SelectedItem.ToString() + "','" +
-                                   FDest.SelectedItem.ToString() + "','" +
-                                   FDate.Text + "','" +
-                                   SeatNum.Text + "')";
-
-                    SqlCommand cmd = new SqlCommand(query, Con);
+                    SqlCommand cmd = new SqlCommand(
+                        "insert into FlightTbl (Fcode, Fsrc, FDest, FDate, FCap) " +
+                        "values (@Fcode, @Fsrc, @FDest, @FDate, @FCap)", Con);
+                    cmd.Parameters.Add("@Fcode", SqlDbType.VarChar, 20).Value = FcodeTb.Text;
+                    cmd.Parameters.Add("@Fsrc", SqlDbType.VarChar, 20).Value = Fsrc.SelectedItem.ToString();
+                    cmd.Parameters.Add("@FDest", SqlDbType.VarChar, 20).Value = FDest.SelectedItem.ToString();
+                    cmd.Parameters.Add("@FDate", SqlDbType.VarChar, 50).Value = FDate.Value.Date.ToString("yyyy-MM-dd");
+                    cmd.Parameters.Add("@FCap", SqlDbType.Int).Value = Convert.ToInt32(SeatNum.Text);
                     cmd.ExecuteNonQuery();
+
                     MessageBox.Show("Flight Recorded Successfully");
                     Con.Close();
                 }

@@ -85,13 +85,15 @@ namespace AirlineManagementSystem
                 new { Id = "UserName",   Pw = "UserPassword", Role = "UserRole" },
             };
 
+            bool matched = false;
+
             using (SqlConnection con = new SqlConnection(_cs))
             {
                 con.Open();
 
                 foreach (var c in candidates)
                 {
-                    string sql = $"SELECT {c.Role} FROM UserTbl WHERE {c.Id}=@uid AND {c.Pw}=@pass";
+                    string sql = "SELECT " + c.Role + " FROM UserTbl WHERE " + c.Id + "=@uid AND " + c.Pw + "=@pass";
 
                     try
                     {
@@ -100,6 +102,7 @@ namespace AirlineManagementSystem
                             cmd.Parameters.AddWithValue("@uid", uid);
                             cmd.Parameters.AddWithValue("@pass", pass);
 
+                            matched = true;
                             object result = cmd.ExecuteScalar();
                             if (result != null && result != DBNull.Value)
                                 return result.ToString();
@@ -117,6 +120,8 @@ namespace AirlineManagementSystem
                     }
                 }
             }
+
+            if (matched) return null;   // the table was readable, the credentials were wrong
 
             throw new Exception(
                 "Your UserTbl exists but column names don't match.\n" +

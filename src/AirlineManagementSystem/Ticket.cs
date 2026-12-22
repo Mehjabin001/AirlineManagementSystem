@@ -141,18 +141,33 @@ namespace AirlineManagementSystem
             {
                 try
                 {
+                    if (Con.State == ConnectionState.Open) Con.Close();
                     Con.Open();
-                    string query = "insert into TicketTbl values(" + Tid.Text + ",'" + FCodeCb.Text + "'," + PIdCb.SelectedValue.ToString() + ",'" + PNameTb.Text + "','" + PPassTb.Text + "','" + PNatTb.Text + "'," + PAmtTb.Text + ")";
-                    SqlCommand cmd = new SqlCommand(query, Con);
+
+                    SqlCommand cmd = new SqlCommand(
+                        "insert into TicketTbl (Tid, Fcode, Pid, PName, PPass, PNation, Amt) " +
+                        "values (@Tid, @Fcode, @Pid, @PName, @PPass, @PNation, @Amt)", Con);
+                    cmd.Parameters.Add("@Tid", SqlDbType.Int).Value = Convert.ToInt32(Tid.Text);
+                    cmd.Parameters.Add("@Fcode", SqlDbType.VarChar, 50).Value = FCodeCb.Text;
+                    cmd.Parameters.Add("@Pid", SqlDbType.Int).Value = Convert.ToInt32(PIdCb.SelectedValue);
+                    cmd.Parameters.Add("@PName", SqlDbType.VarChar, 50).Value = PNameTb.Text;
+                    cmd.Parameters.Add("@PPass", SqlDbType.VarChar, 50).Value = PPassTb.Text;
+                    cmd.Parameters.Add("@PNation", SqlDbType.VarChar, 50).Value = PNatTb.Text;
+                    cmd.Parameters.Add("@Amt", SqlDbType.Int).Value = Convert.ToInt32(PAmtTb.Text);
                     cmd.ExecuteNonQuery();
+
                     MessageBox.Show("Ticket Booked Successfully");
-                    Con.Close();
                 }
                 catch (Exception Ex)
                 {
                     MessageBox.Show(Ex.Message);
+                }
+                finally
+                {
                     if (Con.State == ConnectionState.Open) Con.Close();
                 }
+
+                populate();
             }
         }
 
@@ -186,16 +201,12 @@ namespace AirlineManagementSystem
         {
         }
 
+        // Back button
         private void button3_Click(object sender, EventArgs e)
         {
-            Tid.Text = "";
-            PAmtTb.Text = "";
-            PNameTb.Text = "";
-            PPassTb.Text = "";
-            PNatTb.Text = "";
-            PNatTb.Text = "";
-            if (PIdCb.Items.Count > 0) PIdCb.SelectedIndex = 0;
-            if (FCodeCb.Items.Count > 0) FCodeCb.SelectedIndex = 0;
+            EmployeeDashboard emp = new EmployeeDashboard();
+            emp.Show();
+            this.Hide();
         }
 
         private void button2_Click(object sender, EventArgs e)

@@ -144,13 +144,17 @@ namespace AirlineManagementSystem
                 return;
             }
 
+            int pidToDelete;
+            if (!int.TryParse(PidTb.Text, out pidToDelete))
+            {
+                MessageBox.Show("Passenger Id must be a number");
+                return;
+            }
+
             try
             {
-                Con.Open();
-                string query = "delete from PassengerTbl where PassId=" + PidTb.Text;
-                SqlCommand cmd = new SqlCommand(query, Con);
-                cmd.ExecuteNonQuery();
-                Con.Close();
+                ExecuteDml("delete from PassengerTbl where PassId=@id",
+                    new SqlParameter("@id", pidToDelete));
 
                 populate();
 
@@ -167,7 +171,6 @@ namespace AirlineManagementSystem
             catch (Exception Ex)
             {
                 MessageBox.Show(Ex.Message);
-                Con.Close();
             }
         }
 

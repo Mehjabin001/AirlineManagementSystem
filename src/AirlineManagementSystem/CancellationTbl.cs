@@ -189,63 +189,117 @@ namespace AirlineManagementSystem
             fetchfcode();
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        private void ClearFields()
         {
             CanIdTb.Text = "";
             FcodeTb.Text = "";
+            CancDate.Value = DateTime.Today;
+            if (TidCb.Items.Count > 0) TidCb.SelectedIndex = 0;
         }
 
-
-        private void deleteTicket()
+        // Reset button
+        private void button2_Click(object sender, EventArgs e)
         {
-            if (CanIdTb.Text == "")
-            {
-                MessageBox.Show("Enter The Cancellation ID");
-            }
-            else
-            {
-                try
-                {
-                    Con.Open();
-                    string query = "delete from CancelTbl where CanId=" + CanIdTb.Text + "";
-                    SqlCommand cmd = new SqlCommand(query, Con);
-                    cmd.ExecuteNonQuery();
-                    MessageBox.Show("Cancellation Deleted Successfully");
-                    Con.Close();
-                    populate();
-                }
-                catch (Exception Ex)
-                {
-                    MessageBox.Show(Ex.Message);
-                    if (Con.State == ConnectionState.Open) Con.Close();
-                }
-            }
+            ClearFields();
         }
 
+        // Back button
+        private void button3_Click(object sender, EventArgs e)
+        {
+            EmployeeDashboard emp = new EmployeeDashboard();
+            emp.Show();
+            this.Hide();
+        }
+
+        // Delete button
+        private void btnDelete_Click(object sender, EventArgs e)
+        {
+            int cancId;
+            if (!int.TryParse(CanIdTb.Text, out cancId))
+            {
+                MessageBox.Show("Enter a valid Cancellation Id");
+                return;
+            }
+
+            try
+            {
+                if (Con.State == ConnectionState.Open) Con.Close();
+                Con.Open();
+
+                SqlCommand cmd = new SqlCommand("delete from CancelTbl where CancId=@CancId", Con);
+                cmd.Parameters.Add("@CancId", SqlDbType.Int).Value = cancId;
+
+                if (cmd.ExecuteNonQuery() == 0)
+                    MessageBox.Show("No cancellation found with that Id");
+                else
+                    MessageBox.Show("Cancellation Deleted Successfully");
+            }
+            catch (Exception Ex)
+            {
+                MessageBox.Show(Ex.Message);
+            }
+            finally
+            {
+                if (Con.State == ConnectionState.Open) Con.Close();
+            }
+
+            populate();
+            ClearFields();
+        }
+
+        // Cancel button - records the cancellation and removes the ticket
         private void button4_Click(object sender, EventArgs e)
         {
-            if (CanIdTb.Text == "" || FcodeTb.Text == "")
+            int cancId, ticId;
+
+            if (!int.TryParse(CanIdTb.Text, out cancId))
+            {
+                MessageBox.Show("Enter a valid Cancellation Id");
+                return;
+            }
+            if (!int.TryParse(TidCb.Text, out ticId))
+            {
+                MessageBox.Show("Select a Ticket Id");
+                return;
+            }
+            if (FcodeTb.Text == "")
             {
                 MessageBox.Show("Missing Information");
+                return;
             }
-            else
-            {
-                try
-                {
-                    Con.Open();
-                    string query = "insert into CancelTbl values(" + CanIdTb.Text + "," + TidCb.Text + ",'" + FcodeTb.Text + "','" + CancDate.Value.Date + "')";
-                    SqlCommand cmd = new SqlCommand(query, Con);
-                    cmd.ExecuteNonQuery();
-                    MessageBox.Show("Ticket Cancelled Successfully");
-                    Con.Close();
 
-                }
-                catch (Exception Ex)
-                {
-                    MessageBox.Show(Ex.Message);
-                    if (Con.State == ConnectionState.Open) Con.Close();
-                }
+            try
+            {
+                if (Con.State == ConnectionState.Open) Con.Close();
+                Con.Open();
+
+                SqlCommand insert = new SqlCommand(
+                    "insert into CancelTbl (CancId, TicId, FlCode, CancDate) values (@CancId, @TicId, @FlCode, @CancDate)", Con);
+                insert.Parameters.Add("@CancId", SqlDbType.Int).Value = cancId;
+                insert.Parameters.Add("@TicId", SqlDbType.Int).Value = ticId;
+                insert.Parameters.Add("@FlCode", SqlDbType.VarChar, 50).Value = FcodeTb.Text;
+                insert.Parameters.Add("@CancDate", SqlDbType.VarChar, 50).Value =
+                    CancDate.Value.Date.ToString("yyyy-MM-dd");
+                insert.ExecuteNonQuery();
+
+                SqlCommand remove = new SqlCommand("delete from TicketTbl where Tid=@Tid", Con);
+                remove.Parameters.Add("@Tid", SqlDbType.Int).Value = ticId;
+                remove.ExecuteNonQuery();
+
+                MessageBox.Show("Ticket Cancelled Successfully");
             }
+            catch (Exception Ex)
+            {
+                MessageBox.Show(Ex.Message);
+            }
+            finally
+            {
+                if (Con.State == ConnectionState.Open) Con.Close();
+            }
+
+            populate();
+            fillTicketId();
+            ClearFields();
         }
 
     }
